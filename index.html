@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دار الهدايا الفاخرة</title>
+  <style>
+    :root {
+      --bg: #FAF6F0;
+      --surface: #FFFFFF;
+      --cream: #F3ECE1;
+      --text: #2A241F;
+      --muted: #6E6259;
+      --gold: #B08952;
+      --gold-dark: #8C6A3B;
+      --border: #E6DDD0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Tajawal", "Segoe UI", Tahoma, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      position: sticky; top: 0; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { font-size: 1.35rem; font-weight: 700; color: var(--gold-dark); }
+    .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    button, .btn {
+      cursor: pointer; border: none; border-radius: 10px; padding: 10px 16px;
+      font-weight: 600; transition: 0.2s;
+    }
+    .btn-primary { background: var(--gold); color: #fff; }
+    .btn-primary:hover { background: var(--gold-dark); }
+    .btn-outline { background: var(--cream); color: var(--text); border: 1px solid var(--border); }
+    .container { max-width: 1180px; margin: 24px auto; padding: 0 16px; }
+    .hero {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F5EFE6 100%);
+      border: 1px solid var(--border); border-radius: 20px; padding: 28px;
+      margin-bottom: 24px; text-align: center;
+    }
+    .hero h1 { font-size: 1.85rem; margin-bottom: 8px; }
+    .hero p { color: var(--muted); }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .card img { width: 100%; height: 230px; object-fit: cover; background: var(--cream); }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .card-title { font-weight: 700; font-size: 1.03rem; }
+    .badge { font-size: 0.8rem; color: var(--gold-dark); background: var(--cream); padding: 3px 10px; border-radius: 999px; align-self: flex-start; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 22px; margin-top: 28px;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 5px; }
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    }
+    .selected-preview { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+    .selected-preview img { width: 78px; height: 78px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px; text-align: right; font-size: 0.92rem; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">✦ دار الهدايا الفاخرة</div>
+    <div class="nav-actions">
+      <button class="btn-outline" onclick="scrollToSection('gallerySection')">المعرض</button>
+      <button class="btn-outline" onclick="scrollToSection('orderSection')">طلب هدية</button>
+      <button class="btn-primary" onclick="openAdminPrompt()">لوحة التحكم</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>هدايا تُروى بفخامة</h1>
+      <p>اختر هديتك من المعرض أو أرفق صورة من هاتفك وأرسل طلبك مباشرة عبر واتساب</p>
+    </section>
+
+    <section id="gallerySection">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <h2>معرض الهدايا</h2>
+        <div class="filters" id="categoryFilters"></div>
+      </div>
+      <div id="galleryGrid" class="grid"></div>
+    </section>
+
+    <section id="orderSection" class="panel">
+      <h2 style="margin-bottom: 14px;">إتمام طلب الهدية</h2>
+      <form id="orderForm" onsubmit="submitOrder(event)">
+        <div class="selected-preview" id="selectedGiftPreview">
+          <span>لم يتم اختيار هدية من المعرض بعد (اختياري).</span>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label>اسم العميل</label>
+            <input type="text" id="customerName" required placeholder="مثال: أحمد محمد" />
+          </div>
+          <div>
+            <label>جوال العميل</label>
+            <input type="tel" id="customerPhone" required placeholder="77xxxxxxxx" />
+          </div>
+          <div>
+            <label>اسم المستلم</label>
+            <input type="text" id="recipientName" required placeholder="اسم الشخص المهدى إليه" />
+          </div>
+          <div>
+            <label>العنوان التفصيلي</label>
+            <input type="text" id="address" required placeholder="المدينة، الحي، أقرب معلم" />
+          </div>
+          <div>
+            <label>إرفاق صورة من هاتف العميل (اختياري)</label>
+            <input type="file" id="customerPhoto" accept="image/*" onchange="handleCustomerPhoto(event)" />
+          </div>
+        </div>
+
+        <div style="margin-top: 14px;">
+          <label>ملاحظات / عبارة الإهداء</label>
+          <textarea id="notes" rows="3" placeholder="اكتب عبارة البطاقة أو أي تفاصيل إضافية..."></textarea>
+        </div>
+
+        <div class="selected-preview" id="customerPhotoPreview"></div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top: 10px;">
+          <button type="submit" class="btn-primary">إرسال الطلب عبر واتساب مباشرة</button>
+          <button type="button" class="btn-outline" onclick="shareWithFiles()">مشاركة مع الصور (الأجهزة الداعمة)</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="adminSection" class="panel hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2>لوحة تحكم صاحب المتجر</h2>
+        <button class="btn-outline" onclick="closeAdmin()">إغلاق اللوحة</button>
+      </div>
+
+      <div class="form-grid" style="margin-top:16px;">
+        <div>
+          <label>رقم واتساب المتجر</label>
+          <input type="text" id="storeWhatsappInput" />
+        </div>
+        <div style="align-self:end;">
+          <button class="btn-primary" onclick="saveStoreWhatsapp()">حفظ الرقم</button>
+        </div>
+      </div>
+
+      <h3 style="margin-top:22px;">إضافة هدية جديدة إلى المعرض</h3>
+      <div class="form-grid" style="margin-top:10px;">
+        <div>
+          <label>اسم الهدية</label>
+          <input type="text" id="newGiftTitle" placeholder="مثال: باقة ورد ملكية" />
+        </div>
+        <div>
+          <label>التصنيف</label>
+          <input type="text" id="newGiftCategory" placeholder="ورد / عطور / شوكولاتة" />
+        </div>
+        <div>
+          <label>صورة الهدية (من الجهاز)</label>
+          <input type="file" id="newGiftFile" accept="image/*" />
+        </div>
+        <div style="align-self:end;">
+          <button class="btn-primary" onclick="addGift()">إضافة للمعرض</button>
+        </div>
+      </div>
+
+      <h3 style="margin-top:24px;">إدارة الطلبات</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الطلب</th>
+              <th>العميل</th>
+              <th>المستلم</th>
+              <th>الهدية / الصور</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ADMIN_CODE = "773331";
+    const DEFAULT_WHATSAPP = "967773542908";
+
+    const DEFAULT_GIFTS = [
+      { id: "g1", title: "هدية مميزة #1", category: "هدايا فاخرة", image: "assets/gift-01.jpg" },
+      { id: "g2", title: "هدية مميزة #2", category: "هدايا فاخرة", image: "assets/gift-02.jpg" },
+      { id: "g3", title: "هدية مميزة #3", category: "هدايا فاخرة", image: "assets/gift-03.jpg" },
+      { id: "g4", title: "هدية مميزة #4", category: "هدايا فاخرة", image: "assets/gift-04.jpg" },
+      { id: "g5", title: "هدية مميزة #5", category: "هدايا فاخرة", image: "assets/gift-05.jpg" },
+      { id: "g6", title: "هدية مميزة #6", category: "هدايا فاخرة", image: "assets/gift-06.jpg" },
+      { id: "g7", title: "هدية مميزة #7", category: "هدايا فاخرة", image: "assets/gift-07.jpg" },
+      { id: "g8", title: "هدية مميزة #8", category: "ورد وشوكولاتة", image: "assets/gift-08.jpg" },
+      { id: "g9", title: "هدية مميزة #9", category: "هدايا فاخرة", image: "assets/gift-09.jpg" },
+      { id: "g10", title: "هدية مميزة #10", category: "هدايا فاخرة", image: "assets/gift-10.jpg" },
+      { id: "g11", title: "هدية مميزة #11", category: "هدايا فاخرة", image: "assets/gift-11.jpg" },
+      { id: "g12", title: "هدية مميزة #12", category: "هدايا فاخرة", image: "assets/gift-12.jpg" },
+      { id: "g13", title: "هدية مميزة #13", category: "ورد وشوكولاتة", image: "assets/gift-13.jpg" },
+      { id: "g14", title: "هدية مميزة #14", category: "هدايا فاخرة", image: "assets/gift-14.jpg" },
+      { id: "g15", title: "هدية مميزة #15", category: "هدايا فاخرة", image: "assets/gift-15.jpg" },
+      { id: "g16", title: "هدية مميزة #16", category: "هدايا فاخرة", image: "assets/gift-16.jpg" },
+      { id: "g17", title: "هدية مميزة #17", category: "هدايا فاخرة", image: "assets/gift-17.jpg" },
+      { id: "g18", title: "هدية مميزة #18", category: "هدايا فاخرة", image: "assets/gift-18.jpg" },
+      { id: "g19", title: "هدية مميزة #19", category: "عطور وتنسيقات", image: "assets/gift-19.jpg" },
+      { id: "g20", title: "هدية مميزة #20", category: "عطور وتنسيقات", image: "assets/gift-20.jpg" },
+      { id: "g21", title: "هدية مميزة #21", category: "عطور وتنسيقات", image: "assets/gift-21.jpg" }
+    ];
+
+    let state = {
+      whatsapp: localStorage.getItem("gift_whatsapp") || DEFAULT_WHATSAPP,
+      gifts: JSON.parse(localStorage.getItem("gift_items") || "null") || DEFAULT_GIFTS,
+      orders: JSON.parse(localStorage.getItem("gift_orders") || "[]"),
+      selectedCategory: "الكل",
+      selectedGift: null,
+      customerPhotoFile: null,
+      customerPhotoName: "",
+      customerPhotoDataUrl: ""
+    };
+
+    function persist() {
+      localStorage.setItem("gift_whatsapp", state.whatsapp);
+      localStorage.setItem("gift_items", JSON.stringify(state.gifts));
+      localStorage.setItem("gift_orders", JSON.stringify(state.orders));
+    }
+
+    function scrollToSection(id) {
+      document.getElementById(id).scrollIntoView({ behavior: "smooth" });
+    }
+
+    function renderFilters() {
+      const cats = ["الكل", ...new Set(state.gifts.map(g => g.category))];
+      const wrap = document.getElementById("categoryFilters");
+      wrap.innerHTML = cats.map(c => `
+        <button class="${state.selectedCategory === c ? "btn-primary" : "btn-outline"}" onclick="setCategory('${c}')">${c}</button>
+      `).join("");
+    }
+
+    function setCategory(cat) {
+      state.selectedCategory = cat;
+      renderFilters();
+      renderGallery();
+    }
+
+    function renderGallery() {
+      renderFilters();
+      const grid = document.getElementById("galleryGrid");
+      const items = state.selectedCategory === "الكل"
+        ? state.gifts
+        : state.gifts.filter(g => g.category === state.selectedCategory);
+
+      grid.innerHTML = items.map(g => `
+        <div class="card">
+          <img src="${g.image}" alt="${g.title}" />
+          <div class="card-body">
+            <span class="badge">${g.category}</span>
+            <div class="card-title">${g.title}</div>
+            <div style="display:flex; gap:8px; margin-top:auto;">
+              <button class="btn-primary" style="flex:1;" onclick="selectGift('${g.id}')">اختيار للطلب</button>
+              <button class="btn-outline hidden admin-delete-btn" onclick="deleteGift('${g.id}')">حذف</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+      toggleAdminDeleteButtons(!document.getElementById("adminSection").classList.contains("hidden"));
+    }
+
+    function selectGift(id) {
+      const gift = state.gifts.find(g => g.id === id);
+      if (!gift) return;
+      state.selectedGift = gift;
+      document.getElementById("selectedGiftPreview").innerHTML = `
+        <img src="${gift.image}" alt="${gift.title}" />
+        <div><strong>الهدية المختارة:</strong> ${gift.title}</div>
+      `;
+      scrollToSection("orderSection");
+    }
+
+    function handleCustomerPhoto(e) {
+      const file = e.target.files[0];
+      const preview = document.getElementById("customerPhotoPreview");
+      if (!file) {
+        state.customerPhotoFile = null;
+        state.customerPhotoName = "";
+        state.customerPhotoDataUrl = "";
+        preview.innerHTML = "";
+        return;
+      }
+      state.customerPhotoFile = file;
+      state.customerPhotoName = file.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.customerPhotoDataUrl = reader.result;
+        preview.innerHTML = `<img src="${reader.result}" alt="صورة العميل" /><span>صورة مرفقة: ${file.name}</span>`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function buildOrderSummary() {
+      const orderId = "GFT-" + Math.floor(100000 + Math.random() * 900000);
+      const customerName = document.getElementById("customerName").value.trim();
+      const customerPhone = document.getElementById("customerPhone").value.trim();
+      const recipientName = document.getElementById("recipientName").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const notes = document.getElementById("notes").value.trim();
+
+      const giftInfo = state.selectedGift ? `${state.selectedGift.title} (${state.selectedGift.image})` : "بدون اختيار من المعرض";
+      const customerPhotoInfo = state.customerPhotoName || "لا توجد";
+
+      const order = {
+        orderId, customerName, customerPhone, recipientName, address, notes,
+        gift: state.selectedGift ? state.selectedGift.title : "غير محددة",
+        giftImage: state.selectedGift ? state.selectedGift.image : "",
+        customerPhotoName: state.customerPhotoName,
+        status: "جديد"
+      };
+      state.orders.unshift(order);
+      persist();
+      renderOrders();
+
+      const lines = [
+        `*طلب هدية جديد*`,
+        `رقم الطلب: ${orderId}`,
+        `العميل: ${customerName} (${customerPhone})`,
+        `المستلم: ${recipientName}`,
+        `العنوان: ${address}`,
+        `الهدية: ${giftInfo}`,
+        `صورة من هاتف العميل: ${customerPhotoInfo}`
+      ];
+      if (notes) lines.push(`ملاحظات: ${notes}`);
+      return { order, text: lines.join("\n") };
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const { text } = buildOrderSummary();
+      const cleanPhone = (state.whatsapp || DEFAULT_WHATSAPP).replace(/\D/g, "");
+      const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    }
+
+    async function shareWithFiles() {
+      const { text, order } = buildOrderSummary();
+      const files = [];
+      if (state.customerPhotoFile) files.push(state.customerPhotoFile);
+      if (order.giftImage) {
+        try {
+          const resp = await fetch(order.giftImage);
+          const blob = await resp.blob();
+          files.push(new File([blob], "gift.jpg", { type: blob.type || "image/jpeg" }));
+        } catch (_) {}
+      }
+      if (navigator.canShare && files.length && navigator.canShare({ files })) {
+        await navigator.share({ title: `طلب هدية ${order.orderId}`, text, files });
+      } else {
+        const cleanPhone = (state.whatsapp || DEFAULT_WHATSAPP).replace(/\D/g, "");
+        window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    function openAdminPrompt() {
+      const code = prompt("أدخل رمز لوحة التحكم:");
+      if (code !== ADMIN_CODE) {
+        alert("الرمز غير صحيح.");
+        return;
+      }
+      document.getElementById("adminSection").classList.remove("hidden");
+      document.getElementById("storeWhatsappInput").value = state.whatsapp;
+      toggleAdminDeleteButtons(true);
+      renderOrders();
+      scrollToSection("adminSection");
+    }
+
+    function closeAdmin() {
+      document.getElementById("adminSection").classList.add("hidden");
+      toggleAdminDeleteButtons(false);
+    }
+
+    function toggleAdminDeleteButtons(show) {
+      document.querySelectorAll(".admin-delete-btn").forEach(btn => btn.classList.toggle("hidden", !show));
+    }
+
+    function saveStoreWhatsapp() {
+      const val = document.getElementById("storeWhatsappInput").value.replace(/\D/g, "");
+      if (!val) return alert("أدخل رقماً صحيحاً.");
+      state.whatsapp = val;
+      persist();
+      alert("تم تحديث رقم واتساب المتجر.");
+    }
+
+    function addGift() {
+      const title = document.getElementById("newGiftTitle").value.trim();
+      const category = document.getElementById("newGiftCategory").value.trim() || "هدايا";
+      const file = document.getElementById("newGiftFile").files[0];
+      if (!title || !file) return alert("يرجى إدخال اسم الهدية واختيار صورة.");
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.gifts.unshift({
+          id: "g_" + Date.now(),
+          title,
+          category,
+          image: reader.result
+        });
+        persist();
+        renderGallery();
+        document.getElementById("newGiftTitle").value = "";
+        document.getElementById("newGiftFile").value = "";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function deleteGift(id) {
+      state.gifts = state.gifts.filter(g => g.id !== id);
+      persist();
+      renderGallery();
+    }
+
+    function renderOrders() {
+      const tbody = document.getElementById("ordersTableBody");
+      tbody.innerHTML = state.orders.map((o, idx) => `
+        <tr>
+          <td>${o.orderId}</td>
+          <td>${o.customerName}<br><small>${o.customerPhone}</small></td>
+          <td>${o.recipientName}<br><small>${o.address}</small></td>
+          <td>${o.gift}${o.customerPhotoName ? `<br><small>صورة عميل: ${o.customerPhotoName}</small>` : ""}</td>
+          <td>
+            <select onchange="updateOrderStatus(${idx}, this.value)">
+              ${["جديد", "قيد التجهيز", "تم التوصيل", "ملغي"].map(st =>
+                `<option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>`
+              ).join("")}
+            </select>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function updateOrderStatus(idx, status) {
+      state.orders[idx].status = status;
+      persist();
+    }
+
+    renderGallery();
+    renderOrders();
+  </script>
+</body>
+</html>
